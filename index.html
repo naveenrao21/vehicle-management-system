@@ -4,57 +4,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Vehicle Management System</title>
-
     <link rel="stylesheet" href="style.css">
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="supabase.js"></script>
 </head>
-
 <body>
 
     <div class="container">
-
         <h1>Vehicle Management System</h1>
 
         <form id="vehicleForm">
 
-            <div class="form-group">
-                <label>Vehicle Number</label>
-                <input type="text" id="vehicle_no"
-                       placeholder="Enter Vehicle Number" required>
-            </div>
+            <label for="vehicle_no">Vehicle Number</label>
+            <input type="text" id="vehicle_no" required>
 
-            <div class="form-group">
-                <label>Driver Name</label>
-                <input type="text" id="driver_name"
-                       placeholder="Enter Driver Name" required>
-            </div>
+            <label for="driver_name">Driver Name</label>
+            <input type="text" id="driver_name" required>
 
-            <div class="form-group">
-                <label>Employee Name</label>
-                <input type="text" id="employee_name"
-                       placeholder="Enter Employee Name" required>
-            </div>
+            <label for="employee_name">Employee Name</label>
+            <input type="text" id="employee_name" required>
 
-            <div class="form-group">
-                <label>Start Date</label>
-                <input type="date" id="start_date" required>
-            </div>
+            <label for="start_date">Start Date</label>
+            <input type="date" id="start_date" required>
 
-            <div class="form-group">
-                <label>End Date</label>
-                <input type="date" id="end_date">
-            </div>
+            <label for="end_date">End Date</label>
+            <input type="date" id="end_date">
 
             <button type="submit">Submit</button>
 
         </form>
-
     </div>
 
+    <script src="supabase.js"></script>
     <script src="script.js"></script>
 
 </body>
