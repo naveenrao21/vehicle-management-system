@@ -1,3 +1,4 @@
+
 const SUPABASE_URL = "https://nsxxhvwgbljnoqdhkahl.supabase.co";
 
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_EYgsjxlyWr7QdddOpFGydA_BppfHCo9";
