@@ -1,9 +1,9 @@
-
 document.getElementById("vehicleForm").addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
     const submitButton = event.submitter;
+
     submitButton.disabled = true;
     submitButton.textContent = "Saving...";
 
@@ -17,28 +17,27 @@ document.getElementById("vehicleForm").addEventListener("submit", async function
 
     try {
 
-        const { error } = await supabaseClient
-            .from("vehicle_trips")
-            .insert([vehicleData]);
+        const response = await fetch(TABLE_URL, {
+            method: "POST",
+            headers: SUPABASE_HEADERS,
+            body: JSON.stringify(vehicleData)
+        });
 
-        if (error) {
-            console.error("Supabase Error:", error);
-            alert("Insertion Failed: " + error.message);
-        } 
-        else {
-            alert("Vehicle details inserted successfully!");
-
-            document.getElementById("vehicleForm").reset();
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText);
         }
 
-    } 
-    catch (error) {
+        alert("Vehicle details inserted successfully!");
 
-        console.error("Error:", error);
-        alert("Something went wrong: " + error.message);
+        document.getElementById("vehicleForm").reset();
 
-    } 
-    finally {
+    } catch (error) {
+
+        console.error("Supabase Error:", error);
+        alert("Insertion Failed: " + error.message);
+
+    } finally {
 
         submitButton.disabled = false;
         submitButton.textContent = "Submit";
