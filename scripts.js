@@ -3,38 +3,45 @@ document.getElementById("vehicleForm").addEventListener("submit", async function
 
     event.preventDefault();
 
-    const vehicleNo = document.getElementById("vehicle_no").value;
-    const driverName = document.getElementById("driver_name").value;
-    const employeeName = document.getElementById("employee_name").value;
-    const startDate = document.getElementById("start_date").value;
-    const endDate = document.getElementById("end_date").value;
+    const submitButton = event.submitter;
+    submitButton.disabled = true;
+    submitButton.textContent = "Saving...";
 
     const vehicleData = {
-        vehicle_no: vehicleNo,
-        driver_name: driverName,
-        employee_name: employeeName,
-        start_date: startDate,
-        end_date: endDate || null
+        vehicle_no: document.getElementById("vehicle_no").value.trim(),
+        driver_name: document.getElementById("driver_name").value.trim(),
+        employee_name: document.getElementById("employee_name").value.trim(),
+        start_date: document.getElementById("start_date").value,
+        end_date: document.getElementById("end_date").value || null
     };
 
-    const { data, error } = await supabaseClient
-        .from("vehicle_trips")
-        .insert([vehicleData])
-        .select();
+    try {
 
-    if (error) {
+        const { error } = await supabaseClient
+            .from("vehicle_trips")
+            .insert([vehicleData]);
 
-        alert("Error inserting data: " + error.message);
+        if (error) {
+            console.error("Supabase Error:", error);
+            alert("Insertion Failed: " + error.message);
+        } 
+        else {
+            alert("Vehicle details inserted successfully!");
 
-        console.error(error);
+            document.getElementById("vehicleForm").reset();
+        }
 
-    } else {
+    } 
+    catch (error) {
 
-        alert("Vehicle details inserted successfully!");
+        console.error("Error:", error);
+        alert("Something went wrong: " + error.message);
 
-        console.log("Inserted Data:", data);
+    } 
+    finally {
 
-        document.getElementById("vehicleForm").reset();
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit";
 
     }
 
