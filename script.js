@@ -1,6 +1,5 @@
 
 const employeeDropdown = document.getElementById("employee_name");
-
 const vehicleForm = document.getElementById("vehicleForm");
 
 const startButton = document.getElementById("startButton");
@@ -14,11 +13,7 @@ let activeTripId = localStorage.getItem("activeTripId");
 // LOAD EMPLOYEES
 async function loadEmployees() {
 
-    employeeDropdown.innerHTML =
-        '<option value="">Loading employees...</option>';
-
     try {
-
         const response = await fetch(
             `${EMPLOYEE_URL}?select=name&order=name.asc`,
             {
@@ -37,31 +32,15 @@ async function loadEmployees() {
             '<option value="">Select Employee</option>';
 
         employees.forEach(employee => {
-
             const option = document.createElement("option");
-
             option.value = employee.name;
             option.textContent = employee.name;
-
             employeeDropdown.appendChild(option);
-
         });
 
-        if (employees.length === 0) {
-            employeeDropdown.innerHTML =
-                '<option value="">No employees found</option>';
-        }
-
     } catch (error) {
-
         console.error("Employee loading error:", error);
-
-        employeeDropdown.innerHTML =
-            '<option value="">Unable to load employees</option>';
-
-        message.textContent =
-            "Employee loading failed: " + error.message;
-
+        message.textContent = "Employee loading failed: " + error.message;
     }
 }
 
@@ -79,33 +58,23 @@ vehicleForm.addEventListener("submit", async function(event) {
     startButton.disabled = true;
     startButton.textContent = "Starting Trip...";
 
-    const tripData = {
-
-        vehicle_no: document.getElementById("vehicle_no").value.trim(),
-
-        driver_name: document.getElementById("driver_name").value.trim(),
-
-        employee_name: employeeDropdown.value,
-
-        start_date: new Date().toISOString(),
-
-        end_date: null
-
-    };
-
     try {
 
+        const tripData = {
+            vehicle_no: document.getElementById("vehicle_no").value.trim(),
+            driver_name: document.getElementById("driver_name").value.trim(),
+            employee_name: employeeDropdown.value,
+            start_date: new Date().toISOString(),
+            end_date: null
+        };
+
         const response = await fetch(TRIP_URL, {
-
             method: "POST",
-
             headers: {
                 ...SUPABASE_HEADERS,
                 "Prefer": "return=representation"
             },
-
             body: JSON.stringify(tripData)
-
         });
 
         if (!response.ok) {
@@ -114,30 +83,27 @@ vehicleForm.addEventListener("submit", async function(event) {
 
         const result = await response.json();
 
+        if (!result.length || !result[0].id) {
+            throw new Error("Trip created, but trip ID was not returned.");
+        }
+
         activeTripId = result[0].id;
 
         localStorage.setItem("activeTripId", activeTripId);
 
         alert("Trip started successfully!");
 
-        startButton.disabled = true;
-
         endButton.disabled = false;
-
-        message.textContent = "Trip is currently active.";
 
     } catch (error) {
 
         console.error("Start trip error:", error);
-
         alert("Unable to start trip: " + error.message);
 
         startButton.disabled = false;
 
     } finally {
-
         startButton.textContent = "Start Trip";
-
     }
 
 });
@@ -159,20 +125,14 @@ endButton.addEventListener("click", async function() {
         const response = await fetch(
             `${TRIP_URL}?id=eq.${activeTripId}`,
             {
-
                 method: "PATCH",
-
                 headers: {
                     ...SUPABASE_HEADERS,
                     "Prefer": "return=minimal"
                 },
-
                 body: JSON.stringify({
-
                     end_date: new Date().toISOString()
-
                 })
-
             }
         );
 
@@ -183,7 +143,6 @@ endButton.addEventListener("click", async function() {
         alert("Trip ended successfully!");
 
         localStorage.removeItem("activeTripId");
-
         activeTripId = null;
 
         vehicleForm.reset();
@@ -191,20 +150,17 @@ endButton.addEventListener("click", async function() {
         startButton.disabled = false;
         endButton.disabled = true;
 
-        message.textContent = "Trip completed successfully.";
+        message.textContent = "";
 
     } catch (error) {
 
         console.error("End trip error:", error);
-
         alert("Unable to end trip: " + error.message);
 
         endButton.disabled = false;
 
     } finally {
-
         endButton.textContent = "End Trip";
-
     }
 
 });
@@ -214,11 +170,9 @@ endButton.addEventListener("click", async function() {
 loadEmployees();
 
 if (activeTripId) {
-
     startButton.disabled = true;
-
     endButton.disabled = false;
-
-    message.textContent = "You have an active trip.";
-
+} else {
+    startButton.disabled = false;
+    endButton.disabled = true;
 }
