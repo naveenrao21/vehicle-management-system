@@ -1,12 +1,16 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Vehicle Management System</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <div class="container">
@@ -16,17 +20,29 @@
         <form id="vehicleForm">
 
             <label for="vehicle_no">Vehicle Number</label>
-            <input type="text" id="vehicle_no" required>
+            <input
+                type="text"
+                id="vehicle_no"
+                placeholder="Enter Vehicle Number"
+                required
+            >
 
             <label for="driver_name">Driver Name</label>
-            <input type="text" id="driver_name" required>
+            <input
+                type="text"
+                id="driver_name"
+                placeholder="Enter Driver Name"
+                required
+            >
 
             <label for="employee_name">Employee Name</label>
             <select id="employee_name" required>
                 <option value="">Loading employees...</option>
             </select>
 
-            <button type="submit" id="submitButton">Start Trip</button>
+            <button type="submit" id="submitButton">
+                Start Trip
+            </button>
 
         </form>
 
@@ -36,4 +52,5 @@
     <script src="script.js"></script>
 
 </body>
+
 </html>
