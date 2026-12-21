@@ -1,12 +1,10 @@
+
 const employeeDropdown = document.getElementById("employee_name");
 
 const vehicleForm = document.getElementById("vehicleForm");
 
 const startButton = document.getElementById("startButton");
 const endButton = document.getElementById("endButton");
-
-const startDate = document.getElementById("start_date");
-const endDate = document.getElementById("end_date");
 
 const message = document.getElementById("message");
 
@@ -61,7 +59,9 @@ async function loadEmployees() {
         employeeDropdown.innerHTML =
             '<option value="">Unable to load employees</option>';
 
-        message.textContent = "Employee loading failed: " + error.message;
+        message.textContent =
+            "Employee loading failed: " + error.message;
+
     }
 }
 
@@ -87,9 +87,10 @@ vehicleForm.addEventListener("submit", async function(event) {
 
         employee_name: employeeDropdown.value,
 
-        start_date: new Date(startDate.value).toISOString(),
+        start_date: new Date().toISOString(),
 
         end_date: null
+
     };
 
     try {
@@ -123,9 +124,7 @@ vehicleForm.addEventListener("submit", async function(event) {
 
         endButton.disabled = false;
 
-        endDate.disabled = false;
-
-        endDate.required = true;
+        message.textContent = "Trip is currently active.";
 
     } catch (error) {
 
@@ -152,11 +151,6 @@ endButton.addEventListener("click", async function() {
         return;
     }
 
-    if (!endDate.value) {
-        alert("Please select End Date & Time.");
-        return;
-    }
-
     endButton.disabled = true;
     endButton.textContent = "Ending Trip...";
 
@@ -175,7 +169,7 @@ endButton.addEventListener("click", async function() {
 
                 body: JSON.stringify({
 
-                    end_date: new Date(endDate.value).toISOString()
+                    end_date: new Date().toISOString()
 
                 })
 
@@ -197,10 +191,7 @@ endButton.addEventListener("click", async function() {
         startButton.disabled = false;
         endButton.disabled = true;
 
-        endDate.disabled = true;
-        endDate.required = false;
-
-        message.textContent = "";
+        message.textContent = "Trip completed successfully.";
 
     } catch (error) {
 
@@ -220,19 +211,14 @@ endButton.addEventListener("click", async function() {
 
 
 // INITIALIZE
-document.addEventListener("DOMContentLoaded", function() {
+loadEmployees();
 
-    loadEmployees();
+if (activeTripId) {
 
-    if (activeTripId) {
+    startButton.disabled = true;
 
-        startButton.disabled = true;
+    endButton.disabled = false;
 
-        endButton.disabled = false;
+    message.textContent = "You have an active trip.";
 
-        endDate.disabled = false;
-        endDate.required = true;
-
-    }
-
-});
+}
