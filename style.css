@@ -1,173 +1,241 @@
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+const employeeDropdown = document.getElementById("employee_name");
+const vehicleDropdown = document.getElementById("vehicle_no");
+const driverDropdown = document.getElementById("driver_name");
+
+const vehicleForm = document.getElementById("vehicleForm");
+const startButton = document.getElementById("startButton");
+const endButton = document.getElementById("endButton");
+const message = document.getElementById("message");
+
+let activeTripId = localStorage.getItem("activeTripId");
+
+
+// COMMON DROPDOWN LOADER
+async function loadDropdown(url, dropdown, column, label) {
+
+    dropdown.innerHTML = `<option value="">Loading ${label}...</option>`;
+
+    try {
+
+        const response = await fetch(
+            `${url}?select=${column}&order=${column}.asc`,
+            {
+                method: "GET",
+                headers: SUPABASE_HEADERS
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        const records = await response.json();
+
+        dropdown.innerHTML = `<option value="">Select ${label}</option>`;
+
+        records.forEach(record => {
+
+            const option = document.createElement("option");
+
+            option.value = record[column];
+            option.textContent = record[column];
+
+            dropdown.appendChild(option);
+
+        });
+
+        if (records.length === 0) {
+            dropdown.innerHTML = `<option value="">No ${label} available</option>`;
+        }
+
+    } catch (error) {
+
+        console.error(`${label} loading error:`, error);
+
+        dropdown.innerHTML = `<option value="">Unable to load ${label}</option>`;
+
+        message.textContent = `Error loading ${label}: ${error.message}`;
+
+    }
 }
 
-body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f6f9;
-    padding: 20px;
+
+// LOAD MASTER DATA
+function loadEmployees() {
+    return loadDropdown(
+        EMPLOYEE_URL,
+        employeeDropdown,
+        "name",
+        "Employee"
+    );
 }
 
-.container {
-    width: 100%;
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 35px 40px;
-    background-color: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+function loadVehicles() {
+    return loadDropdown(
+        VEHICLE_URL,
+        vehicleDropdown,
+        "vehicle_no",
+        "Vehicle"
+    );
 }
 
-h1 {
-    text-align: center;
-    color: #263445;
-    font-size: 36px;
-    margin-bottom: 35px;
+function loadDrivers() {
+    return loadDropdown(
+        DRIVER_URL,
+        driverDropdown,
+        "driver_name",
+        "Driver"
+    );
 }
 
-form {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-}
 
-label {
-    display: block;
-    width: 100%;
-    font-size: 18px;
-    font-weight: bold;
-    color: #333333;
-    margin-bottom: 8px;
-}
+// START TRIP
+vehicleForm.addEventListener("submit", async function(event) {
 
-input,
-select {
-    display: block;
-    width: 100%;
-    height: 50px;
-    padding: 10px 14px;
-    margin-bottom: 18px;
-    border: 1px solid #cccccc;
-    border-radius: 6px;
-    background-color: #ffffff;
-    color: #333333;
-    font-size: 16px;
-    font-family: Arial, sans-serif;
-    box-sizing: border-box;
-}
+    event.preventDefault();
 
-/* Employee dropdown - explicitly full width */
-#employee_name {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    height: 50px;
-    padding: 10px 14px;
-    margin-bottom: 18px;
-    border: 1px solid #cccccc;
-    border-radius: 6px;
-    background-color: #ffffff;
-    color: #333333;
-    font-size: 16px;
-    box-sizing: border-box;
-    cursor: pointer;
-}
-
-/* Date and time fields */
-#start_date,
-#end_date {
-    display: block;
-    width: 100%;
-    height: 50px;
-    padding: 10px 14px;
-    border: 1px solid #cccccc;
-    border-radius: 6px;
-    background-color: #ffffff;
-    font-size: 16px;
-    box-sizing: border-box;
-}
-
-/* Focus effect */
-input:focus,
-select:focus {
-    outline: none;
-    border-color: #2864e8;
-    box-shadow: 0 0 4px rgba(40, 100, 232, 0.2);
-}
-
-/* Disabled fields */
-input:disabled {
-    background-color: #eeeeee;
-    cursor: not-allowed;
-}
-
-/* Buttons */
-button {
-    display: block;
-    width: 100%;
-    height: 55px;
-    padding: 12px;
-    margin-top: 2px;
-    border: none;
-    border-radius: 6px;
-    background-color: #2864e8;
-    color: #ffffff;
-    font-size: 18px;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-button:hover:not(:disabled) {
-    background-color: #174fc7;
-}
-
-button:disabled {
-    background-color: #9eafd2;
-    cursor: not-allowed;
-}
-
-/* Message */
-#message {
-    margin-top: 15px;
-    font-size: 15px;
-    text-align: center;
-}
-
-/* Mobile responsive */
-@media (max-width: 600px) {
-    body {
-        padding: 12px;
+    if (activeTripId) {
+        alert("A trip is already active. Please end it first.");
+        return;
     }
 
-    .container {
-        padding: 25px 18px;
+    startButton.disabled = true;
+    startButton.textContent = "Starting Trip...";
+
+    const tripData = {
+
+        vehicle_no: vehicleDropdown.value,
+        driver_name: driverDropdown.value,
+        employee_name: employeeDropdown.value,
+        start_date: new Date().toISOString(),
+        end_date: null
+
+    };
+
+    try {
+
+        const response = await fetch(TRIP_URL, {
+
+            method: "POST",
+
+            headers: {
+                ...SUPABASE_HEADERS,
+                "Prefer": "return=representation"
+            },
+
+            body: JSON.stringify(tripData)
+
+        });
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        const result = await response.json();
+
+        activeTripId = result[0].id;
+
+        localStorage.setItem("activeTripId", activeTripId);
+
+        alert("Trip started successfully!");
+
+        startButton.disabled = true;
+        endButton.disabled = false;
+
+    } catch (error) {
+
+        console.error("Start trip error:", error);
+
+        alert("Unable to start trip: " + error.message);
+
+        startButton.disabled = false;
+
+    } finally {
+
+        startButton.textContent = "Start Trip";
+
     }
 
-    h1 {
-        font-size: 27px;
-        margin-bottom: 25px;
+});
+
+
+// END TRIP
+endButton.addEventListener("click", async function() {
+
+    if (!activeTripId) {
+        alert("No active trip found.");
+        return;
     }
 
-    label {
-        font-size: 16px;
+    endButton.disabled = true;
+    endButton.textContent = "Ending Trip...";
+
+    try {
+
+        const response = await fetch(
+            `${TRIP_URL}?id=eq.${activeTripId}`,
+            {
+
+                method: "PATCH",
+
+                headers: {
+                    ...SUPABASE_HEADERS,
+                    "Prefer": "return=minimal"
+                },
+
+                body: JSON.stringify({
+                    end_date: new Date().toISOString()
+                })
+
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        alert("Trip ended successfully!");
+
+        localStorage.removeItem("activeTripId");
+
+        activeTripId = null;
+
+        vehicleForm.reset();
+
+        startButton.disabled = false;
+        endButton.disabled = true;
+
+    } catch (error) {
+
+        console.error("End trip error:", error);
+
+        alert("Unable to end trip: " + error.message);
+
+        endButton.disabled = false;
+
+    } finally {
+
+        endButton.textContent = "End Trip";
+
     }
 
-    input,
-    select,
-    #employee_name,
-    #start_date,
-    #end_date {
-        width: 100%;
-        height: 46px;
-        font-size: 15px;
-    }
+});
 
-    button {
-        height: 50px;
-        font-size: 16px;
-    }
+
+// INITIALIZE
+loadEmployees();
+loadVehicles();
+loadDrivers();
+
+if (activeTripId) {
+
+    startButton.disabled = true;
+    endButton.disabled = false;
+
+} else {
+
+    startButton.disabled = false;
+    endButton.disabled = true;
+
 }
