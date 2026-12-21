@@ -7,6 +7,10 @@ const EMPLOYEE_URL = `${SUPABASE_URL}/rest/v1/employee`;
 
 const TRIP_URL = `${SUPABASE_URL}/rest/v1/vehicle_trips`;
 
+const VEHICLE_URL = `${SUPABASE_URL}/rest/v1/vechile_master`;
+
+const DRIVER_URL = `${SUPABASE_URL}/rest/v1/driver_master`;
+
 const SUPABASE_HEADERS = {
     "apikey": SUPABASE_ANON_KEY,
     "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
