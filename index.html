@@ -1,12 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Vehicle Management System</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <div class="container">
@@ -16,10 +19,20 @@
         <form id="vehicleForm">
 
             <label for="vehicle_no">Vehicle Number</label>
-            <input type="text" id="vehicle_no" placeholder="Enter Vehicle Number" required>
+            <input
+                type="text"
+                id="vehicle_no"
+                placeholder="Enter Vehicle Number"
+                required
+            >
 
             <label for="driver_name">Driver Name</label>
-            <input type="text" id="driver_name" placeholder="Enter Driver Name" required>
+            <input
+                type="text"
+                id="driver_name"
+                placeholder="Enter Driver Name"
+                required
+            >
 
             <label for="employee_name">Employee Name</label>
             <select id="employee_name" required>
@@ -27,14 +40,30 @@
             </select>
 
             <label for="start_date">Start Date & Time</label>
-            <input type="datetime-local" id="start_date" readonly>
+            <input
+                type="datetime-local"
+                id="start_date"
+                required
+            >
 
             <label for="end_date">End Date & Time</label>
-            <input type="datetime-local" id="end_date" readonly>
+            <input
+                type="datetime-local"
+                id="end_date"
+                disabled
+            >
 
-            <button type="submit" id="submitButton">Start Trip</button>
+            <button type="submit" id="startButton">
+                Start Trip
+            </button>
+
+            <button type="button" id="endButton" disabled>
+                End Trip
+            </button>
 
         </form>
+
+        <p id="message"></p>
 
     </div>
 
