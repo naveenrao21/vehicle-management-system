@@ -63,30 +63,36 @@ async function loadDropdown(url, dropdown, column, label) {
 
 // LOAD MASTER DATA
 function loadEmployees() {
+
     return loadDropdown(
         EMPLOYEE_URL,
         employeeDropdown,
         "name",
         "Employee"
     );
+
 }
 
 function loadVehicles() {
+
     return loadDropdown(
         VEHICLE_URL,
         vehicleDropdown,
         "vehicle_no",
         "Vehicle"
     );
+
 }
 
 function loadDrivers() {
+
     return loadDropdown(
         DRIVER_URL,
         driverDropdown,
         "driver_name",
         "Driver"
     );
+
 }
 
 
@@ -224,18 +230,26 @@ endButton.addEventListener("click", async function() {
 
 
 // INITIALIZE
-loadEmployees();
-loadVehicles();
-loadDrivers();
+async function initialize() {
 
-if (activeTripId) {
+    await Promise.all([
+        loadEmployees(),
+        loadVehicles(),
+        loadDrivers()
+    ]);
 
-    startButton.disabled = true;
-    endButton.disabled = false;
+    if (activeTripId) {
 
-} else {
+        startButton.disabled = true;
+        endButton.disabled = false;
 
-    startButton.disabled = false;
-    endButton.disabled = true;
+    } else {
+
+        startButton.disabled = false;
+        endButton.disabled = true;
+
+    }
 
 }
+
+initialize();
