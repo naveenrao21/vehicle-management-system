@@ -1,3 +1,4 @@
+
 document.getElementById("vehicleForm").addEventListener("submit", async function(event) {
 
     event.preventDefault();
@@ -16,7 +17,6 @@ document.getElementById("vehicleForm").addEventListener("submit", async function
     };
 
     try {
-
         const response = await fetch(TABLE_URL, {
             method: "POST",
             headers: SUPABASE_HEADERS,
@@ -24,24 +24,18 @@ document.getElementById("vehicleForm").addEventListener("submit", async function
         });
 
         if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(errorText);
+            throw new Error(await response.text());
         }
 
         alert("Vehicle details inserted successfully!");
-
         document.getElementById("vehicleForm").reset();
 
     } catch (error) {
-
         console.error("Supabase Error:", error);
         alert("Insertion Failed: " + error.message);
 
     } finally {
-
         submitButton.disabled = false;
         submitButton.textContent = "Submit";
-
     }
-
 });
