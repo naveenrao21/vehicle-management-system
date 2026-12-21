@@ -1,12 +1,14 @@
+
 const SUPABASE_URL = "https://nsxxhvwgbljnoqdhkahl.supabase.co";
 
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_EYgsjxlyWr7QdddOpFGydA_BppfHCo9";
 
-const EMPLOYEE_URL = `${SUPABASE_URL}/rest/v1/employee`;
+const TABLE_URL = `${SUPABASE_URL}/rest/v1/vehicle_trips`;
 
-const TRIP_URL = `${SUPABASE_URL}/rest/v1/vehicle_trips`;
+const EMPLOYEE_URL = `${SUPABASE_URL}/rest/v1/employee`;
 
 const SUPABASE_HEADERS = {
     "apikey": SUPABASE_PUBLISHABLE_KEY,
-    "Content-Type": "application/json"
+    "Content-Type": "application/json",
+    "Prefer": "return=minimal"
 };
