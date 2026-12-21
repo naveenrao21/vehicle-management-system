@@ -1,41 +1,119 @@
 
-document.getElementById("vehicleForm").addEventListener("submit", async function(event) {
+document.addEventListener("DOMContentLoaded", function () {
 
-    event.preventDefault();
+    loadEmployees();
 
-    const submitButton = event.submitter;
+    document.getElementById("vehicleForm").addEventListener("submit", startTrip);
 
-    submitButton.disabled = true;
-    submitButton.textContent = "Saving...";
+});
 
-    const vehicleData = {
-        vehicle_no: document.getElementById("vehicle_no").value.trim(),
-        driver_name: document.getElementById("driver_name").value.trim(),
-        employee_name: document.getElementById("employee_name").value.trim(),
-        start_date: document.getElementById("start_date").value,
-        end_date: document.getElementById("end_date").value || null
-    };
+
+// LOAD EMPLOYEES FROM SUPABASE
+
+async function loadEmployees() {
+
+    const dropdown = document.getElementById("employee_name");
 
     try {
-        const response = await fetch(TABLE_URL, {
-            method: "POST",
-            headers: SUPABASE_HEADERS,
-            body: JSON.stringify(vehicleData)
-        });
+
+        const response = await fetch(
+            `${SUPABASE_URL}/rest/v1/employee?select=name&order=name.asc`,
+            {
+                headers: SUPABASE_HEADERS
+            }
+        );
 
         if (!response.ok) {
             throw new Error(await response.text());
         }
 
-        alert("Vehicle details inserted successfully!");
-        document.getElementById("vehicleForm").reset();
+        const employees = await response.json();
+
+        dropdown.innerHTML = '<option value="">Select Employee</option>';
+
+        employees.forEach(employee => {
+
+            const option = document.createElement("option");
+
+            option.value = employee.name;
+            option.textContent = employee.name;
+
+            dropdown.appendChild(option);
+
+        });
 
     } catch (error) {
-        console.error("Supabase Error:", error);
-        alert("Insertion Failed: " + error.message);
+
+        console.error("Employee loading error:", error);
+
+        dropdown.innerHTML = '<option value="">Failed to load employees</option>';
+
+    }
+
+}
+
+
+// START TRIP
+
+async function startTrip(event) {
+
+    event.preventDefault();
+
+    const submitButton = document.getElementById("submitButton");
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Starting Trip...";
+
+    const vehicleData = {
+
+        vehicle_no: document.getElementById("vehicle_no").value.trim(),
+
+        driver_name: document.getElementById("driver_name").value.trim(),
+
+        employee_name: document.getElementById("employee_name").value,
+
+        start_date: new Date().toISOString(),
+
+        end_date: null
+
+    };
+
+    try {
+
+        const response = await fetch(TABLE_URL, {
+
+            method: "POST",
+
+            headers: SUPABASE_HEADERS,
+
+            body: JSON.stringify(vehicleData)
+
+        });
+
+        if (!response.ok) {
+
+            throw new Error(await response.text());
+
+        }
+
+        alert("Trip started successfully!");
+
+        document.getElementById("vehicleForm").reset();
+
+        loadEmployees();
+
+    } catch (error) {
+
+        console.error("Trip Error:", error);
+
+        alert("Failed to start trip: " + error.message);
 
     } finally {
+
         submitButton.disabled = false;
-        submitButton.textContent = "Submit";
+
+        submitButton.textContent = "Start Trip";
+
     }
-});
+
+}
