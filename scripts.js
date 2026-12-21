@@ -1,5 +1,5 @@
 
-document.getElementById("vehicleForm").addEventListener("submit", function(event) {
+document.getElementById("vehicleForm").addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
@@ -14,11 +14,28 @@ document.getElementById("vehicleForm").addEventListener("submit", function(event
         driver_name: driverName,
         employee_name: employeeName,
         start_date: startDate,
-        end_date: endDate
+        end_date: endDate || null
     };
 
-    console.log(vehicleData);
+    const { data, error } = await supabaseClient
+        .from("vehicle_trips")
+        .insert([vehicleData])
+        .select();
 
-    alert("Vehicle details captured successfully!");
+    if (error) {
+
+        alert("Error inserting data: " + error.message);
+
+        console.error(error);
+
+    } else {
+
+        alert("Vehicle details inserted successfully!");
+
+        console.log("Inserted Data:", data);
+
+        document.getElementById("vehicleForm").reset();
+
+    }
 
 });
