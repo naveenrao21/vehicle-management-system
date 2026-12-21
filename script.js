@@ -8,17 +8,20 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
-// LOAD EMPLOYEES FROM SUPABASE
+// LOAD EMPLOYEE NAMES
 
 async function loadEmployees() {
 
     const dropdown = document.getElementById("employee_name");
+
+    dropdown.innerHTML = '<option value="">Loading employees...</option>';
 
     try {
 
         const response = await fetch(
             `${SUPABASE_URL}/rest/v1/employee?select=name&order=name.asc`,
             {
+                method: "GET",
                 headers: SUPABASE_HEADERS
             }
         );
@@ -30,6 +33,11 @@ async function loadEmployees() {
         const employees = await response.json();
 
         dropdown.innerHTML = '<option value="">Select Employee</option>';
+
+        if (employees.length === 0) {
+            dropdown.innerHTML = '<option value="">No employees found</option>';
+            return;
+        }
 
         employees.forEach(employee => {
 
@@ -48,6 +56,8 @@ async function loadEmployees() {
 
         dropdown.innerHTML = '<option value="">Failed to load employees</option>';
 
+        alert("Unable to load employees: " + error.message);
+
     }
 
 }
@@ -64,6 +74,8 @@ async function startTrip(event) {
     submitButton.disabled = true;
     submitButton.textContent = "Starting Trip...";
 
+    const currentDateTime = new Date().toISOString();
+
     const vehicleData = {
 
         vehicle_no: document.getElementById("vehicle_no").value.trim(),
@@ -72,7 +84,7 @@ async function startTrip(event) {
 
         employee_name: document.getElementById("employee_name").value,
 
-        start_date: new Date().toISOString(),
+        start_date: currentDateTime,
 
         end_date: null
 
@@ -91,9 +103,7 @@ async function startTrip(event) {
         });
 
         if (!response.ok) {
-
             throw new Error(await response.text());
-
         }
 
         alert("Trip started successfully!");
@@ -111,7 +121,6 @@ async function startTrip(event) {
     } finally {
 
         submitButton.disabled = false;
-
         submitButton.textContent = "Start Trip";
 
     }
