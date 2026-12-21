@@ -1,5 +1,8 @@
 
 const employeeDropdown = document.getElementById("employee_name");
+const vehicleDropdown = document.getElementById("vehicle_no");
+const driverDropdown = document.getElementById("driver_name");
+
 const vehicleForm = document.getElementById("vehicleForm");
 
 const startButton = document.getElementById("startButton");
@@ -10,16 +13,15 @@ const message = document.getElementById("message");
 let activeTripId = localStorage.getItem("activeTripId");
 
 
-// LOAD EMPLOYEES
-async function loadEmployees() {
+// LOAD DROPDOWN DATA
+async function loadDropdown(url, dropdown, column, placeholder) {
 
-    employeeDropdown.innerHTML =
-        '<option value="">Loading employees...</option>';
+    dropdown.innerHTML = `<option value="">Loading ${placeholder}...</option>`;
 
     try {
 
         const response = await fetch(
-            `${EMPLOYEE_URL}?select=name&order=name.asc`,
+            `${url}?select=${column}&order=${column}.asc`,
             {
                 method: "GET",
                 headers: SUPABASE_HEADERS
@@ -30,37 +32,48 @@ async function loadEmployees() {
             throw new Error(await response.text());
         }
 
-        const employees = await response.json();
+        const records = await response.json();
 
-        employeeDropdown.innerHTML =
-            '<option value="">Select Employee</option>';
+        dropdown.innerHTML = `<option value="">Select ${placeholder}</option>`;
 
-        employees.forEach(employee => {
+        records.forEach(record => {
 
             const option = document.createElement("option");
 
-            option.value = employee.name;
-            option.textContent = employee.name;
+            option.value = record[column];
+            option.textContent = record[column];
 
-            employeeDropdown.appendChild(option);
+            dropdown.appendChild(option);
 
         });
 
-        if (employees.length === 0) {
-            employeeDropdown.innerHTML =
-                '<option value="">No employees found</option>';
+        if (records.length === 0) {
+            dropdown.innerHTML = `<option value="">No ${placeholder} found</option>`;
         }
 
     } catch (error) {
 
-        console.error("Employee loading error:", error);
+        console.error(`${placeholder} loading error:`, error);
 
-        employeeDropdown.innerHTML =
-            '<option value="">Unable to load employees</option>';
+        dropdown.innerHTML = `<option value="">Unable to load ${placeholder}</option>`;
 
         message.textContent = error.message;
 
     }
+}
+
+
+// LOAD MASTER TABLES
+function loadEmployees() {
+    return loadDropdown(EMPLOYEE_URL, employeeDropdown, "name", "Employee");
+}
+
+function loadVehicles() {
+    return loadDropdown(VEHICLE_URL, vehicleDropdown, "vehicle_no", "Vehicle");
+}
+
+function loadDrivers() {
+    return loadDropdown(DRIVER_URL, driverDropdown, "driver_name", "Driver");
 }
 
 
@@ -79,9 +92,9 @@ vehicleForm.addEventListener("submit", async function(event) {
 
     const tripData = {
 
-        vehicle_no: document.getElementById("vehicle_no").value.trim(),
+        vehicle_no: vehicleDropdown.value,
 
-        driver_name: document.getElementById("driver_name").value.trim(),
+        driver_name: driverDropdown.value,
 
         employee_name: employeeDropdown.value,
 
@@ -209,6 +222,8 @@ endButton.addEventListener("click", async function() {
 document.addEventListener("DOMContentLoaded", function() {
 
     loadEmployees();
+    loadVehicles();
+    loadDrivers();
 
     if (activeTripId) {
 
