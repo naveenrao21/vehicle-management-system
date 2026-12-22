@@ -40,7 +40,6 @@ async function loadEmployees() {
 
         employees.forEach(employee => {
 
-            // Single employee selection
             const option1 = document.createElement("option");
 
             option1.value = employee.name;
@@ -48,8 +47,6 @@ async function loadEmployees() {
 
             employeeDropdown.appendChild(option1);
 
-
-            // Multiple employee selection
             const option2 = document.createElement("option");
 
             option2.value = employee.name;
@@ -59,15 +56,8 @@ async function loadEmployees() {
 
         });
 
-        if (employees.length === 0) {
-
-            employeeDropdown.innerHTML =
-                '<option value="">No employees found</option>';
-
-            travellingEmployeesDropdown.innerHTML =
-                '<option disabled>No employees found</option>';
-
-        }
+        // INITIALIZE SEARCHABLE MULTI-SELECT
+        initializeEmployeeSearch();
 
     } catch (error) {
 
@@ -77,7 +67,7 @@ async function loadEmployees() {
             '<option value="">Unable to load employees</option>';
 
         travellingEmployeesDropdown.innerHTML =
-            '<option disabled>Unable to load employees</option>';
+            '<option value="">Unable to load employees</option>';
 
         message.textContent = error.message;
 
@@ -86,11 +76,185 @@ async function loadEmployees() {
 }
 
 
+// SEARCHABLE MULTI-SELECT
+function initializeEmployeeSearch() {
+
+    // Hide original multiple select
+    travellingEmployeesDropdown.style.display = "none";
+
+    // Create wrapper
+    const wrapper = document.createElement("div");
+
+    wrapper.style.width = "100%";
+    wrapper.style.position = "relative";
+    wrapper.style.marginBottom = "18px";
+
+    // Search input
+    const searchInput = document.createElement("input");
+
+    searchInput.type = "text";
+    searchInput.placeholder = "Search employee name...";
+    searchInput.style.width = "100%";
+    searchInput.style.height = "45px";
+    searchInput.style.marginBottom = "8px";
+
+    // Employee list
+    const employeeList = document.createElement("div");
+
+    employeeList.style.width = "100%";
+    employeeList.style.maxHeight = "180px";
+    employeeList.style.overflowY = "auto";
+    employeeList.style.border = "1px solid #cccccc";
+    employeeList.style.borderRadius = "6px";
+    employeeList.style.padding = "8px";
+    employeeList.style.backgroundColor = "#ffffff";
+
+    // Selected employee display
+    const selectedDisplay = document.createElement("div");
+
+    selectedDisplay.style.marginTop = "10px";
+    selectedDisplay.style.display = "flex";
+    selectedDisplay.style.flexWrap = "wrap";
+    selectedDisplay.style.gap = "6px";
+
+    // Insert new interface before original select
+    travellingEmployeesDropdown.parentNode.insertBefore(
+        wrapper,
+        travellingEmployeesDropdown
+    );
+
+    wrapper.appendChild(searchInput);
+    wrapper.appendChild(employeeList);
+    wrapper.appendChild(selectedDisplay);
+
+
+    // RENDER EMPLOYEES
+    function renderEmployees() {
+
+        const searchValue = searchInput.value.toLowerCase();
+
+        employeeList.innerHTML = "";
+
+        const filteredEmployees = Array.from(
+            travellingEmployeesDropdown.options
+        ).filter(option =>
+            option.textContent.toLowerCase().includes(searchValue)
+        );
+
+        if (filteredEmployees.length === 0) {
+
+            employeeList.textContent = "No employees found";
+
+            return;
+
+        }
+
+        filteredEmployees.forEach(option => {
+
+            const label = document.createElement("label");
+
+            label.style.display = "flex";
+            label.style.alignItems = "center";
+            label.style.gap = "10px";
+            label.style.padding = "8px";
+            label.style.cursor = "pointer";
+            label.style.fontSize = "15px";
+
+            const checkbox = document.createElement("input");
+
+            checkbox.type = "checkbox";
+            checkbox.checked = option.selected;
+            checkbox.style.width = "17px";
+            checkbox.style.height = "17px";
+            checkbox.style.margin = "0";
+
+            checkbox.addEventListener("change", function() {
+
+                option.selected = checkbox.checked;
+
+                renderEmployees();
+
+            });
+
+            const name = document.createElement("span");
+
+            name.textContent = option.textContent;
+
+            label.appendChild(checkbox);
+            label.appendChild(name);
+
+            employeeList.appendChild(label);
+
+        });
+
+    }
+
+
+    // DISPLAY SELECTED EMPLOYEES
+    function renderSelectedEmployees() {
+
+        selectedDisplay.innerHTML = "";
+
+        const selectedEmployees = Array.from(
+            travellingEmployeesDropdown.selectedOptions
+        );
+
+        selectedEmployees.forEach(option => {
+
+            const tag = document.createElement("span");
+
+            tag.textContent = option.value + " ×";
+
+            tag.style.backgroundColor = "#e3edff";
+            tag.style.color = "#174fc7";
+            tag.style.padding = "6px 10px";
+            tag.style.borderRadius = "15px";
+            tag.style.fontSize = "13px";
+            tag.style.cursor = "pointer";
+
+            tag.title = "Click to remove";
+
+            tag.addEventListener("click", function() {
+
+                option.selected = false;
+
+                renderEmployees();
+
+            });
+
+            selectedDisplay.appendChild(tag);
+
+        });
+
+    }
+
+
+    // SEARCH EVENT
+    searchInput.addEventListener("input", function() {
+
+        renderEmployees();
+
+    });
+
+
+    // UPDATE SELECTED EMPLOYEE DISPLAY
+    const originalRender = renderEmployees;
+
+    renderEmployees = function() {
+
+        originalRender();
+
+        renderSelectedEmployees();
+
+    };
+
+    renderEmployees();
+
+}
+
+
 // LOAD VEHICLES
 async function loadVehicles() {
-
-    vehicleDropdown.innerHTML =
-        '<option value="">Loading vehicles...</option>';
 
     try {
 
@@ -123,10 +287,8 @@ async function loadVehicles() {
         });
 
         if (vehicles.length === 0) {
-
             vehicleDropdown.innerHTML =
                 '<option value="">No Vehicle found</option>';
-
         }
 
     } catch (error) {
@@ -145,9 +307,6 @@ async function loadVehicles() {
 
 // LOAD DRIVERS
 async function loadDrivers() {
-
-    driverDropdown.innerHTML =
-        '<option value="">Loading drivers...</option>';
 
     try {
 
@@ -180,10 +339,8 @@ async function loadDrivers() {
         });
 
         if (drivers.length === 0) {
-
             driverDropdown.innerHTML =
                 '<option value="">No Driver found</option>';
-
         }
 
     } catch (error) {
@@ -216,14 +373,12 @@ vehicleForm.addEventListener("submit", async function(event) {
     startButton.disabled = true;
     startButton.textContent = "Starting Trip...";
 
-    // GET SELECTED TRAVELLING EMPLOYEES
+    // GET SELECTED EMPLOYEES
     const selectedEmployees = Array.from(
         travellingEmployeesDropdown.selectedOptions
-    )
-    .map(option => option.value)
-    .filter(value => value !== "");
+    ).map(option => option.value);
 
-    // CONVERT EMPLOYEE NAMES INTO COMMA-SEPARATED STRING
+    // COMMA-SEPARATED EMPLOYEE NAMES
     const employeesGoingWith = selectedEmployees.join(",");
 
     const tripData = {
@@ -336,6 +491,13 @@ endButton.addEventListener("click", async function() {
         activeTripId = null;
 
         vehicleForm.reset();
+
+        // Clear travelling employee selections
+        Array.from(
+            travellingEmployeesDropdown.options
+        ).forEach(option => {
+            option.selected = false;
+        });
 
         startButton.disabled = false;
         endButton.disabled = true;
