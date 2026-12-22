@@ -49,12 +49,14 @@ async function loadDropdown(url, dropdown, column, label) {
             });
 
             if (records.length === 0) {
-                dropdown.innerHTML = `<option disabled>No ${label} available</option>`;
+                dropdown.innerHTML =
+                    `<option disabled>No ${label} available</option>`;
             }
 
         } else {
 
-            dropdown.innerHTML = `<option value="">Select ${label}</option>`;
+            dropdown.innerHTML =
+                `<option value="">Select ${label}</option>`;
 
             records.forEach(record => {
 
@@ -68,7 +70,8 @@ async function loadDropdown(url, dropdown, column, label) {
             });
 
             if (records.length === 0) {
-                dropdown.innerHTML = `<option value="">No ${label} available</option>`;
+                dropdown.innerHTML =
+                    `<option value="">No ${label} available</option>`;
             }
 
         }
@@ -77,9 +80,11 @@ async function loadDropdown(url, dropdown, column, label) {
 
         console.error(`${label} loading error:`, error);
 
-        dropdown.innerHTML = `<option value="">Unable to load ${label}</option>`;
+        dropdown.innerHTML =
+            `<option value="">Unable to load ${label}</option>`;
 
-        message.textContent = `Error loading ${label}: ${error.message}`;
+        message.textContent =
+            `Error loading ${label}: ${error.message}`;
 
     }
 
@@ -120,14 +125,27 @@ function loadDrivers() {
 
 }
 
+
+// POPULATE TRAVELLING EMPLOYEES
+// Uses the employee master data already loaded above
 function loadTravellingEmployees() {
 
-    return loadDropdown(
-        EMPLOYEE_URL,
-        travellingEmployeesDropdown,
-        "name",
-        "Travelling Employees"
-    );
+    travellingEmployeesDropdown.innerHTML = "";
+
+    Array.from(employeeDropdown.options).forEach(option => {
+
+        if (option.value !== "") {
+
+            const newOption = document.createElement("option");
+
+            newOption.value = option.value;
+            newOption.textContent = option.textContent;
+
+            travellingEmployeesDropdown.appendChild(newOption);
+
+        }
+
+    });
 
 }
 
@@ -145,13 +163,14 @@ vehicleForm.addEventListener("submit", async function(event) {
     startButton.disabled = true;
     startButton.textContent = "Starting Trip...";
 
-    // GET SELECTED EMPLOYEES
+    // GET SELECTED TRAVELLING EMPLOYEES
     const selectedEmployees = Array.from(
         travellingEmployeesDropdown.selectedOptions
     )
     .map(option => option.value)
     .filter(value => value !== "");
 
+    // CONVERT TO COMMA-SEPARATED STRING
     const employeesGoingWith = selectedEmployees.join(",");
 
     const tripData = {
@@ -288,9 +307,11 @@ async function initialize() {
     await Promise.all([
         loadEmployees(),
         loadVehicles(),
-        loadDrivers(),
-        loadTravellingEmployees()
+        loadDrivers()
     ]);
+
+    // Load the same employee master records into multi-select
+    loadTravellingEmployees();
 
     if (activeTripId) {
 
