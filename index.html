@@ -8,7 +8,7 @@
 
     <title>Vehicle Management System</title>
 
-  <link rel="stylesheet" href="https://naveenrao21.github.io/vehicle-management-system/style.css?v=3">
+    <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
@@ -19,25 +19,55 @@
 
         <form id="vehicleForm">
 
+            <!-- VEHICLE NUMBER -->
             <label for="vehicle_no">Vehicle Number</label>
+
             <select id="vehicle_no" required>
                 <option value="">Loading vehicles...</option>
             </select>
 
+
+            <!-- DRIVER NAME -->
             <label for="driver_name">Driver Name</label>
+
             <select id="driver_name" required>
                 <option value="">Loading drivers...</option>
             </select>
 
+
+            <!-- MAIN EMPLOYEE -->
             <label for="employee_name">Employee Name</label>
+
             <select id="employee_name" required>
                 <option value="">Loading employees...</option>
             </select>
 
+
+            <!-- MULTIPLE EMPLOYEE SELECTION -->
+            <label for="employees_going_with">
+                Employees Travelling With Me
+            </label>
+
+            <select
+                id="employees_going_with"
+                multiple
+                size="6"
+            >
+                <option value="">Loading employees...</option>
+            </select>
+
+            <p class="helper-text">
+                Hold Ctrl and click to select multiple employees.
+            </p>
+
+
+            <!-- START TRIP -->
             <button type="submit" id="startButton">
                 Start Trip
             </button>
 
+
+            <!-- END TRIP -->
             <button type="button" id="endButton" disabled>
                 End Trip
             </button>
