@@ -12,7 +12,75 @@ const message = document.getElementById("message");
 let activeTripId = localStorage.getItem("activeTripId");
 
 
-// LOAD EMPLOYEES INTO BOTH DROPDOWNS
+// SET BUTTON STATUS
+function updateButtonStatus() {
+
+    if (activeTripId) {
+
+        startButton.disabled = true;
+        endButton.disabled = false;
+
+    } else {
+
+        startButton.disabled = false;
+        endButton.disabled = true;
+
+    }
+
+}
+
+
+// CHECK WHETHER SAVED TRIP IS REALLY ACTIVE
+async function checkActiveTrip() {
+
+    if (!activeTripId) {
+        activeTripId = null;
+        updateButtonStatus();
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `${TRIP_URL}?id=eq.${encodeURIComponent(activeTripId)}&select=id,end_date`,
+            {
+                method: "GET",
+                headers: SUPABASE_HEADERS
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        const records = await response.json();
+
+        if (records.length === 0 || records[0].end_date !== null) {
+
+            activeTripId = null;
+            localStorage.removeItem("activeTripId");
+
+        }
+
+        updateButtonStatus();
+
+    } catch (error) {
+
+        console.error("Active trip checking error:", error);
+
+        message.textContent =
+            "Unable to verify active trip: " + error.message;
+
+        // Do not allow ending an unverified trip.
+        startButton.disabled = true;
+        endButton.disabled = true;
+
+    }
+
+}
+
+
+// LOAD EMPLOYEES INTO BOTH EMPLOYEE FIELDS
 async function loadEmployees() {
 
     try {
@@ -31,15 +99,14 @@ async function loadEmployees() {
 
         const employees = await response.json();
 
-        // MAIN EMPLOYEE DROPDOWN
         employeeDropdown.innerHTML =
             '<option value="">Select Employee</option>';
 
-        // MULTIPLE EMPLOYEE DROPDOWN
         travellingEmployeesDropdown.innerHTML = "";
 
         employees.forEach(employee => {
 
+            // MAIN EMPLOYEE
             const option1 = document.createElement("option");
 
             option1.value = employee.name;
@@ -47,6 +114,8 @@ async function loadEmployees() {
 
             employeeDropdown.appendChild(option1);
 
+
+            // MULTIPLE EMPLOYEE SELECTION
             const option2 = document.createElement("option");
 
             option2.value = employee.name;
@@ -56,7 +125,13 @@ async function loadEmployees() {
 
         });
 
-        // INITIALIZE SEARCHABLE MULTI-SELECT
+        if (employees.length === 0) {
+
+            employeeDropdown.innerHTML =
+                '<option value="">No employees found</option>';
+
+        }
+
         initializeEmployeeSearch();
 
     } catch (error) {
@@ -79,37 +154,28 @@ async function loadEmployees() {
 // SEARCHABLE MULTI-SELECT
 function initializeEmployeeSearch() {
 
-    // Hide original multiple select
     travellingEmployeesDropdown.style.display = "none";
 
-    // Create wrapper
     const wrapper = document.createElement("div");
 
     wrapper.style.width = "100%";
-    wrapper.style.position = "relative";
     wrapper.style.marginBottom = "18px";
 
-    // Search input
     const searchInput = document.createElement("input");
 
     searchInput.type = "text";
     searchInput.placeholder = "Search employee name...";
-    searchInput.style.width = "100%";
-    searchInput.style.height = "45px";
-    searchInput.style.marginBottom = "8px";
 
-    // Employee list
     const employeeList = document.createElement("div");
 
     employeeList.style.width = "100%";
-    employeeList.style.maxHeight = "180px";
+    employeeList.style.maxHeight = "240px";
     employeeList.style.overflowY = "auto";
     employeeList.style.border = "1px solid #cccccc";
     employeeList.style.borderRadius = "6px";
     employeeList.style.padding = "8px";
     employeeList.style.backgroundColor = "#ffffff";
 
-    // Selected employee display
     const selectedDisplay = document.createElement("div");
 
     selectedDisplay.style.marginTop = "10px";
@@ -117,7 +183,6 @@ function initializeEmployeeSearch() {
     selectedDisplay.style.flexWrap = "wrap";
     selectedDisplay.style.gap = "6px";
 
-    // Insert new interface before original select
     travellingEmployeesDropdown.parentNode.insertBefore(
         wrapper,
         travellingEmployeesDropdown
@@ -128,78 +193,14 @@ function initializeEmployeeSearch() {
     wrapper.appendChild(selectedDisplay);
 
 
-    // RENDER EMPLOYEES
-    function renderEmployees() {
-
-        const searchValue = searchInput.value.toLowerCase();
-
-        employeeList.innerHTML = "";
-
-        const filteredEmployees = Array.from(
-            travellingEmployeesDropdown.options
-        ).filter(option =>
-            option.textContent.toLowerCase().includes(searchValue)
-        );
-
-        if (filteredEmployees.length === 0) {
-
-            employeeList.textContent = "No employees found";
-
-            return;
-
-        }
-
-        filteredEmployees.forEach(option => {
-
-            const label = document.createElement("label");
-
-            label.style.display = "flex";
-            label.style.alignItems = "center";
-            label.style.gap = "10px";
-            label.style.padding = "8px";
-            label.style.cursor = "pointer";
-            label.style.fontSize = "15px";
-
-            const checkbox = document.createElement("input");
-
-            checkbox.type = "checkbox";
-            checkbox.checked = option.selected;
-            checkbox.style.width = "17px";
-            checkbox.style.height = "17px";
-            checkbox.style.margin = "0";
-
-            checkbox.addEventListener("change", function() {
-
-                option.selected = checkbox.checked;
-
-                renderEmployees();
-
-            });
-
-            const name = document.createElement("span");
-
-            name.textContent = option.textContent;
-
-            label.appendChild(checkbox);
-            label.appendChild(name);
-
-            employeeList.appendChild(label);
-
-        });
-
-    }
-
-
     // DISPLAY SELECTED EMPLOYEES
     function renderSelectedEmployees() {
 
         selectedDisplay.innerHTML = "";
 
-        const selectedEmployees = Array.from(
+        Array.from(
             travellingEmployeesDropdown.selectedOptions
-        );
-
-        selectedEmployees.forEach(option => {
+        ).forEach(option => {
 
             const tag = document.createElement("span");
 
@@ -229,24 +230,73 @@ function initializeEmployeeSearch() {
     }
 
 
-    // SEARCH EVENT
-    searchInput.addEventListener("input", function() {
+    // DISPLAY EMPLOYEE CHECKBOXES
+    function renderEmployees() {
 
-        renderEmployees();
+        employeeList.innerHTML = "";
 
-    });
+        const searchValue = searchInput.value.toLowerCase();
 
+        const filteredEmployees = Array.from(
+            travellingEmployeesDropdown.options
+        ).filter(option =>
+            option.textContent.toLowerCase().includes(searchValue)
+        );
 
-    // UPDATE SELECTED EMPLOYEE DISPLAY
-    const originalRender = renderEmployees;
+        if (filteredEmployees.length === 0) {
 
-    renderEmployees = function() {
+            employeeList.textContent = "No employees found";
 
-        originalRender();
+            renderSelectedEmployees();
+
+            return;
+
+        }
+
+        filteredEmployees.forEach(option => {
+
+            const label = document.createElement("label");
+
+            label.style.display = "flex";
+            label.style.alignItems = "center";
+            label.style.gap = "10px";
+            label.style.padding = "8px";
+            label.style.cursor = "pointer";
+
+            const checkbox = document.createElement("input");
+
+            checkbox.type = "checkbox";
+            checkbox.checked = option.selected;
+
+            checkbox.style.width = "18px";
+            checkbox.style.height = "18px";
+            checkbox.style.margin = "0";
+
+            checkbox.addEventListener("change", function() {
+
+                option.selected = checkbox.checked;
+
+                renderEmployees();
+
+            });
+
+            const name = document.createElement("span");
+
+            name.textContent = option.textContent;
+
+            label.appendChild(checkbox);
+            label.appendChild(name);
+
+            employeeList.appendChild(label);
+
+        });
 
         renderSelectedEmployees();
 
-    };
+    }
+
+
+    searchInput.addEventListener("input", renderEmployees);
 
     renderEmployees();
 
@@ -255,6 +305,9 @@ function initializeEmployeeSearch() {
 
 // LOAD VEHICLES
 async function loadVehicles() {
+
+    vehicleDropdown.innerHTML =
+        '<option value="">Loading vehicles...</option>';
 
     try {
 
@@ -287,8 +340,10 @@ async function loadVehicles() {
         });
 
         if (vehicles.length === 0) {
+
             vehicleDropdown.innerHTML =
                 '<option value="">No Vehicle found</option>';
+
         }
 
     } catch (error) {
@@ -307,6 +362,9 @@ async function loadVehicles() {
 
 // LOAD DRIVERS
 async function loadDrivers() {
+
+    driverDropdown.innerHTML =
+        '<option value="">Loading drivers...</option>';
 
     try {
 
@@ -339,8 +397,10 @@ async function loadDrivers() {
         });
 
         if (drivers.length === 0) {
+
             driverDropdown.innerHTML =
                 '<option value="">No Driver found</option>';
+
         }
 
     } catch (error) {
@@ -370,15 +430,25 @@ vehicleForm.addEventListener("submit", async function(event) {
 
     }
 
+    if (
+        !vehicleDropdown.value ||
+        !driverDropdown.value ||
+        !employeeDropdown.value
+    ) {
+
+        alert("Please select vehicle, driver and employee.");
+
+        return;
+
+    }
+
     startButton.disabled = true;
     startButton.textContent = "Starting Trip...";
 
-    // GET SELECTED EMPLOYEES
     const selectedEmployees = Array.from(
         travellingEmployeesDropdown.selectedOptions
     ).map(option => option.value);
 
-    // COMMA-SEPARATED EMPLOYEE NAMES
     const employeesGoingWith = selectedEmployees.join(",");
 
     const tripData = {
@@ -418,14 +488,17 @@ vehicleForm.addEventListener("submit", async function(event) {
 
         const result = await response.json();
 
+        if (!result.length || !result[0].id) {
+            throw new Error("Trip ID was not returned by Supabase.");
+        }
+
         activeTripId = result[0].id;
 
         localStorage.setItem("activeTripId", activeTripId);
 
         alert("Trip started successfully!");
 
-        startButton.disabled = true;
-        endButton.disabled = false;
+        updateButtonStatus();
 
     } catch (error) {
 
@@ -451,6 +524,8 @@ endButton.addEventListener("click", async function() {
 
         alert("No active trip found.");
 
+        updateButtonStatus();
+
         return;
 
     }
@@ -461,7 +536,7 @@ endButton.addEventListener("click", async function() {
     try {
 
         const response = await fetch(
-            `${TRIP_URL}?id=eq.${activeTripId}`,
+            `${TRIP_URL}?id=eq.${encodeURIComponent(activeTripId)}`,
             {
 
                 method: "PATCH",
@@ -492,15 +567,14 @@ endButton.addEventListener("click", async function() {
 
         vehicleForm.reset();
 
-        // Clear travelling employee selections
+        // CLEAR MULTIPLE EMPLOYEE SELECTION
         Array.from(
             travellingEmployeesDropdown.options
         ).forEach(option => {
             option.selected = false;
         });
 
-        startButton.disabled = false;
-        endButton.disabled = true;
+        updateButtonStatus();
 
     } catch (error) {
 
@@ -508,7 +582,7 @@ endButton.addEventListener("click", async function() {
 
         alert("Unable to end trip: " + error.message);
 
-        endButton.disabled = false;
+        updateButtonStatus();
 
     } finally {
 
@@ -522,14 +596,17 @@ endButton.addEventListener("click", async function() {
 // INITIALIZE
 async function initialize() {
 
+    // Default status before checking saved trip
+    startButton.disabled = false;
+    endButton.disabled = true;
+
     await Promise.all([
         loadEmployees(),
         loadVehicles(),
         loadDrivers()
     ]);
 
-    startButton.disabled = !!activeTripId;
-    endButton.disabled = !activeTripId;
+    await checkActiveTrip();
 
 }
 
