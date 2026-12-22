@@ -2,6 +2,7 @@
 const employeeDropdown = document.getElementById("employee_name");
 const vehicleDropdown = document.getElementById("vehicle_no");
 const driverDropdown = document.getElementById("driver_name");
+const travellingEmployeesDropdown = document.getElementById("employees_going_with");
 
 const vehicleForm = document.getElementById("vehicleForm");
 const startButton = document.getElementById("startButton");
@@ -32,21 +33,44 @@ async function loadDropdown(url, dropdown, column, label) {
 
         const records = await response.json();
 
-        dropdown.innerHTML = `<option value="">Select ${label}</option>`;
+        dropdown.innerHTML = "";
 
-        records.forEach(record => {
+        if (dropdown.multiple) {
 
-            const option = document.createElement("option");
+            records.forEach(record => {
 
-            option.value = record[column];
-            option.textContent = record[column];
+                const option = document.createElement("option");
 
-            dropdown.appendChild(option);
+                option.value = record[column];
+                option.textContent = record[column];
 
-        });
+                dropdown.appendChild(option);
 
-        if (records.length === 0) {
-            dropdown.innerHTML = `<option value="">No ${label} available</option>`;
+            });
+
+            if (records.length === 0) {
+                dropdown.innerHTML = `<option disabled>No ${label} available</option>`;
+            }
+
+        } else {
+
+            dropdown.innerHTML = `<option value="">Select ${label}</option>`;
+
+            records.forEach(record => {
+
+                const option = document.createElement("option");
+
+                option.value = record[column];
+                option.textContent = record[column];
+
+                dropdown.appendChild(option);
+
+            });
+
+            if (records.length === 0) {
+                dropdown.innerHTML = `<option value="">No ${label} available</option>`;
+            }
+
         }
 
     } catch (error) {
@@ -58,6 +82,7 @@ async function loadDropdown(url, dropdown, column, label) {
         message.textContent = `Error loading ${label}: ${error.message}`;
 
     }
+
 }
 
 
@@ -95,6 +120,17 @@ function loadDrivers() {
 
 }
 
+function loadTravellingEmployees() {
+
+    return loadDropdown(
+        EMPLOYEE_URL,
+        travellingEmployeesDropdown,
+        "name",
+        "Travelling Employees"
+    );
+
+}
+
 
 // START TRIP
 vehicleForm.addEventListener("submit", async function(event) {
@@ -109,12 +145,27 @@ vehicleForm.addEventListener("submit", async function(event) {
     startButton.disabled = true;
     startButton.textContent = "Starting Trip...";
 
+    // GET SELECTED EMPLOYEES
+    const selectedEmployees = Array.from(
+        travellingEmployeesDropdown.selectedOptions
+    )
+    .map(option => option.value)
+    .filter(value => value !== "");
+
+    const employeesGoingWith = selectedEmployees.join(",");
+
     const tripData = {
 
         vehicle_no: vehicleDropdown.value,
+
         driver_name: driverDropdown.value,
+
         employee_name: employeeDropdown.value,
+
+        employees_going_with: employeesGoingWith,
+
         start_date: new Date().toISOString(),
+
         end_date: null
 
     };
@@ -191,7 +242,9 @@ endButton.addEventListener("click", async function() {
                 },
 
                 body: JSON.stringify({
+
                     end_date: new Date().toISOString()
+
                 })
 
             }
@@ -235,7 +288,8 @@ async function initialize() {
     await Promise.all([
         loadEmployees(),
         loadVehicles(),
-        loadDrivers()
+        loadDrivers(),
+        loadTravellingEmployees()
     ]);
 
     if (activeTripId) {
