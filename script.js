@@ -12,15 +12,13 @@ const message = document.getElementById("message");
 let activeTripId = localStorage.getItem("activeTripId");
 
 
-// COMMON DROPDOWN LOADER
-async function loadDropdown(url, dropdown, column, label) {
-
-    dropdown.innerHTML = `<option value="">Loading ${label}...</option>`;
+// LOAD EMPLOYEES INTO BOTH DROPDOWNS
+async function loadEmployees() {
 
     try {
 
         const response = await fetch(
-            `${url}?select=${column}&order=${column}.asc`,
+            `${EMPLOYEE_URL}?select=name&order=name.asc`,
             {
                 method: "GET",
                 headers: SUPABASE_HEADERS
@@ -31,121 +29,173 @@ async function loadDropdown(url, dropdown, column, label) {
             throw new Error(await response.text());
         }
 
-        const records = await response.json();
+        const employees = await response.json();
 
-        dropdown.innerHTML = "";
+        // MAIN EMPLOYEE DROPDOWN
+        employeeDropdown.innerHTML =
+            '<option value="">Select Employee</option>';
 
-        if (dropdown.multiple) {
+        // MULTIPLE EMPLOYEE DROPDOWN
+        travellingEmployeesDropdown.innerHTML = "";
 
-            records.forEach(record => {
+        employees.forEach(employee => {
 
-                const option = document.createElement("option");
+            // Single employee selection
+            const option1 = document.createElement("option");
 
-                option.value = record[column];
-                option.textContent = record[column];
+            option1.value = employee.name;
+            option1.textContent = employee.name;
 
-                dropdown.appendChild(option);
+            employeeDropdown.appendChild(option1);
 
-            });
 
-            if (records.length === 0) {
-                dropdown.innerHTML =
-                    `<option disabled>No ${label} available</option>`;
-            }
+            // Multiple employee selection
+            const option2 = document.createElement("option");
 
-        } else {
+            option2.value = employee.name;
+            option2.textContent = employee.name;
 
-            dropdown.innerHTML =
-                `<option value="">Select ${label}</option>`;
+            travellingEmployeesDropdown.appendChild(option2);
 
-            records.forEach(record => {
+        });
 
-                const option = document.createElement("option");
+        if (employees.length === 0) {
 
-                option.value = record[column];
-                option.textContent = record[column];
+            employeeDropdown.innerHTML =
+                '<option value="">No employees found</option>';
 
-                dropdown.appendChild(option);
-
-            });
-
-            if (records.length === 0) {
-                dropdown.innerHTML =
-                    `<option value="">No ${label} available</option>`;
-            }
+            travellingEmployeesDropdown.innerHTML =
+                '<option disabled>No employees found</option>';
 
         }
 
     } catch (error) {
 
-        console.error(`${label} loading error:`, error);
+        console.error("Employee loading error:", error);
 
-        dropdown.innerHTML =
-            `<option value="">Unable to load ${label}</option>`;
+        employeeDropdown.innerHTML =
+            '<option value="">Unable to load employees</option>';
 
-        message.textContent =
-            `Error loading ${label}: ${error.message}`;
+        travellingEmployeesDropdown.innerHTML =
+            '<option disabled>Unable to load employees</option>';
+
+        message.textContent = error.message;
 
     }
 
 }
 
 
-// LOAD MASTER DATA
-function loadEmployees() {
+// LOAD VEHICLES
+async function loadVehicles() {
 
-    return loadDropdown(
-        EMPLOYEE_URL,
-        employeeDropdown,
-        "name",
-        "Employee"
-    );
+    vehicleDropdown.innerHTML =
+        '<option value="">Loading vehicles...</option>';
 
-}
+    try {
 
-function loadVehicles() {
+        const response = await fetch(
+            `${VEHICLE_URL}?select=vehicle_no&order=vehicle_no.asc`,
+            {
+                method: "GET",
+                headers: SUPABASE_HEADERS
+            }
+        );
 
-    return loadDropdown(
-        VEHICLE_URL,
-        vehicleDropdown,
-        "vehicle_no",
-        "Vehicle"
-    );
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
 
-}
+        const vehicles = await response.json();
 
-function loadDrivers() {
+        vehicleDropdown.innerHTML =
+            '<option value="">Select Vehicle</option>';
 
-    return loadDropdown(
-        DRIVER_URL,
-        driverDropdown,
-        "driver_name",
-        "Driver"
-    );
+        vehicles.forEach(vehicle => {
 
-}
+            const option = document.createElement("option");
 
+            option.value = vehicle.vehicle_no;
+            option.textContent = vehicle.vehicle_no;
 
-// POPULATE TRAVELLING EMPLOYEES
-// Uses the employee master data already loaded above
-function loadTravellingEmployees() {
+            vehicleDropdown.appendChild(option);
 
-    travellingEmployeesDropdown.innerHTML = "";
+        });
 
-    Array.from(employeeDropdown.options).forEach(option => {
+        if (vehicles.length === 0) {
 
-        if (option.value !== "") {
-
-            const newOption = document.createElement("option");
-
-            newOption.value = option.value;
-            newOption.textContent = option.textContent;
-
-            travellingEmployeesDropdown.appendChild(newOption);
+            vehicleDropdown.innerHTML =
+                '<option value="">No Vehicle found</option>';
 
         }
 
-    });
+    } catch (error) {
+
+        console.error("Vehicle loading error:", error);
+
+        vehicleDropdown.innerHTML =
+            '<option value="">Unable to load vehicles</option>';
+
+        message.textContent = error.message;
+
+    }
+
+}
+
+
+// LOAD DRIVERS
+async function loadDrivers() {
+
+    driverDropdown.innerHTML =
+        '<option value="">Loading drivers...</option>';
+
+    try {
+
+        const response = await fetch(
+            `${DRIVER_URL}?select=driver_name&order=driver_name.asc`,
+            {
+                method: "GET",
+                headers: SUPABASE_HEADERS
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        const drivers = await response.json();
+
+        driverDropdown.innerHTML =
+            '<option value="">Select Driver</option>';
+
+        drivers.forEach(driver => {
+
+            const option = document.createElement("option");
+
+            option.value = driver.driver_name;
+            option.textContent = driver.driver_name;
+
+            driverDropdown.appendChild(option);
+
+        });
+
+        if (drivers.length === 0) {
+
+            driverDropdown.innerHTML =
+                '<option value="">No Driver found</option>';
+
+        }
+
+    } catch (error) {
+
+        console.error("Driver loading error:", error);
+
+        driverDropdown.innerHTML =
+            '<option value="">Unable to load drivers</option>';
+
+        message.textContent = error.message;
+
+    }
 
 }
 
@@ -156,8 +206,11 @@ vehicleForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     if (activeTripId) {
+
         alert("A trip is already active. Please end it first.");
+
         return;
+
     }
 
     startButton.disabled = true;
@@ -170,7 +223,7 @@ vehicleForm.addEventListener("submit", async function(event) {
     .map(option => option.value)
     .filter(value => value !== "");
 
-    // CONVERT TO COMMA-SEPARATED STRING
+    // CONVERT EMPLOYEE NAMES INTO COMMA-SEPARATED STRING
     const employeesGoingWith = selectedEmployees.join(",");
 
     const tripData = {
@@ -240,8 +293,11 @@ vehicleForm.addEventListener("submit", async function(event) {
 endButton.addEventListener("click", async function() {
 
     if (!activeTripId) {
+
         alert("No active trip found.");
+
         return;
+
     }
 
     endButton.disabled = true;
@@ -310,20 +366,8 @@ async function initialize() {
         loadDrivers()
     ]);
 
-    // Load the same employee master records into multi-select
-    loadTravellingEmployees();
-
-    if (activeTripId) {
-
-        startButton.disabled = true;
-        endButton.disabled = false;
-
-    } else {
-
-        startButton.disabled = false;
-        endButton.disabled = true;
-
-    }
+    startButton.disabled = !!activeTripId;
+    endButton.disabled = !activeTripId;
 
 }
 
